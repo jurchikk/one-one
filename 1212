@@ -1,0 +1,43 @@
+# Server Monitoring Knowledge Base
+_Last updated: 2025-08-15_
+
+## 1. Metrics & Thresholds
+| Metric | Normal | Warning | Critical | Note |
+|--------|--------|---------|----------|------|
+| CPU usage | <70 % | 70–90 % | >90 % | 1-минутное скользящее среднее |
+| Memory usage | <75 % | 75–90 % | >90 % | RSS + Cache |
+| Disk usage | <80 % | 80–95 % | >95 % | Использовать `df -h` |
+| I/O wait | <10 % | 10–20 % | >20 % | Проверить RAID/SSD |
+
+## 2. Alert Actions
+- **CPU > 90 %**  
+  1. Найти процесс-«топ» `top -o %CPU`  
+  2. Перезапустить службу `systemctl restart <service>`
+- **Memory > 90 %**  
+  1. Проверить утечки `ps aux --sort=-rss | head`  
+  2. Запустить GC / пересмотреть лимиты Docker
+- **Disk > 95 %**  
+  1. `du -sh /var/* | sort -h` — удалить логи  
+  2. Очистить `/tmp`, rotate-логи
+
+## 3. Common Errors & Fixes
+### Error 500 – Disk Full
+1. Очистить `/var/log/*.gz`  
+2. Удалить старые backup-файлы в `/backup`  
+3. Перезапустить Nginx
+
+### High IO-wait
+1. Проверить SMART `smartctl -a /dev/sda`  
+2. Возможен деградировавший RAID — заменить диск
+
+## 4. FAQ
+**Где логи Nginx?** — `/var/log/nginx/`  
+**Как перезагрузить сервис?** — `systemctl restart <service>`  
+**SSH порт?** — 22 (по умолчанию)
+
+## 5. Escalation
+| Level | Who | SLA |
+|-------|-----|-----|
+| L1 | Дежурный инженер +7 900 123-45-67 | 15 мин |
+| L2 | DevOps team `devops@company.ru` | 1 ч |
+| L3 | CTO | 4 ч |
